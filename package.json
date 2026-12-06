@@ -2,7 +2,7 @@
     "name": "tryghost-casper",
     "description": "A NotebookLM-inspired three-panel reading theme for the Ghost publishing platform",
     "demo": "https://demo.ghost.io",
-    "version": "2026.12.06",
+    "version": "26.12.06",
     "engines": {
         "ghost": ">=5.0.0",
         "node": ">=22.12.0"
