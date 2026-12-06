@@ -1,0 +1,73 @@
+{{!< default}}
+{{!-- Author archive: profile hero plus the author's posts in the catalog style --}}
+
+<div class="mx-auto max-w-[1360px] px-4 pt-7 pb-24 sm:px-8 sm:pt-9">
+
+    {{#author}}
+        <section class="mb-8" aria-label="{{t "Author profile"}}">
+            <div class="relative overflow-hidden rounded-[24px] bg-card px-6 py-7 sm:px-9 sm:py-8">
+                <div class="relative z-10 flex flex-wrap items-center gap-5">
+                    {{#if profile_image}}
+                        <img class="h-16 w-16 rounded-full object-cover" src="{{img_url profile_image size="s"}}" alt="{{name}}" />
+                    {{else}}
+                        <span class="flex h-16 w-16 items-center justify-center rounded-full bg-background text-muted-foreground">
+                            <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                            </svg>
+                        </span>
+                    {{/if}}
+
+                    <div class="min-w-0">
+                        <h1 class="text-[24px] font-normal leading-tight tracking-[-0.02em] text-foreground sm:text-[30px]">{{name}}</h1>
+                        <p class="mt-1.5 text-[13px] text-muted-foreground">
+                            {{plural ../pagination.total empty=(t "No posts yet") singular=(t "1 post") plural=(t "% posts")}}
+                            {{#if location}}&middot; {{location}}{{/if}}
+                        </p>
+                    </div>
+                </div>
+
+                {{#if bio}}
+                    <p class="relative z-10 mt-5 max-w-[70ch] text-[15px] leading-[1.75] text-foreground/90">{{bio}}</p>
+                {{/if}}
+
+                <div class="relative z-10 mt-5 flex flex-wrap items-center gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+                    {{#if website}}
+                        <a href="{{website}}" target="_blank" rel="noopener" class="rounded-full bg-background px-3 py-1.5 transition-colors hover:text-foreground">{{website}}</a>
+                    {{/if}}
+                    {{#if twitter}}
+                        <a href="{{social_url type="twitter"}}" target="_blank" rel="noopener" class="rounded-full bg-background px-3 py-1.5 transition-colors hover:text-foreground">{{t "Twitter"}}</a>
+                    {{/if}}
+                    {{#if facebook}}
+                        <a href="{{social_url type="facebook"}}" target="_blank" rel="noopener" class="rounded-full bg-background px-3 py-1.5 transition-colors hover:text-foreground">{{t "Facebook"}}</a>
+                    {{/if}}
+                    {{#if linkedin}}
+                        <a href="{{social_url type="linkedin"}}" target="_blank" rel="noopener" class="rounded-full bg-background px-3 py-1.5 transition-colors hover:text-foreground">{{t "LinkedIn"}}</a>
+                    {{/if}}
+                    {{#if bluesky}}
+                        <a href="{{social_url type="bluesky"}}" target="_blank" rel="noopener" class="rounded-full bg-background px-3 py-1.5 transition-colors hover:text-foreground">{{t "Bluesky"}}</a>
+                    {{/if}}
+                    {{#if threads}}
+                        <a href="{{social_url type="threads"}}" target="_blank" rel="noopener" class="rounded-full bg-background px-3 py-1.5 transition-colors hover:text-foreground">{{t "Threads"}}</a>
+                    {{/if}}
+                    {{#if mastodon}}
+                        <a href="{{social_url type="mastodon"}}" target="_blank" rel="noopener" class="rounded-full bg-background px-3 py-1.5 transition-colors hover:text-foreground">{{t "Mastodon"}}</a>
+                    {{/if}}
+                </div>
+
+                <svg aria-hidden="true" viewBox="0 0 180 120" fill="none" class="pointer-events-none absolute -right-2 -bottom-2 h-28 w-44 text-foreground/[0.06] sm:h-32 sm:w-48">
+                    <circle cx="96" cy="40" r="11" stroke="currentColor" stroke-width="8" />
+                    <path d="M72 118V74C72 65.1634 79.1634 58 88 58C96.8366 58 104 65.1634 104 74V96C104 103.732 110.268 110 118 110C125.732 110 132 103.732 132 96V48C132 36.9543 140.954 28 152 28C163.046 28 172 36.9543 172 48V118" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
+                </svg>
+            </div>
+        </section>
+    {{/author}}
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {{#foreach posts}}
+            {{> "post-list-item"}}
+        {{/foreach}}
+    </div>
+
+    {{pagination}}
+
+</div>

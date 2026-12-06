@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="{{@site.locale}}" class="scroll-smooth">
+<head>
+
+    {{!-- Basic meta - advanced meta is output with {ghost_head} below --}}
+    <title>{{meta_title}}</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="HandheldFriendly" content="True" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    {{!-- Theme fonts --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+
+    {{!-- Preload critical resources to reduce render-blocking --}}
+    <link rel="preload" as="style" href="{{asset "built/screen.css"}}" />
+    <link rel="preload" as="script" href="{{asset "built/casper.js"}}" />
+
+    {{!-- Theme assets - use the {asset} helper to reference styles & scripts --}}
+    <link rel="stylesheet" type="text/css" href="{{asset "built/screen.css"}}" />
+
+    {{!-- Apply the saved light/dark preference before first paint to avoid a flash --}}
+    <script>
+        (function () {
+            try {
+                var saved = window.localStorage.getItem('casper-theme');
+                var scheme = '{{@custom.color_scheme}}';
+                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var dark = saved ? saved === 'dark' : (scheme === 'Dark' || (scheme === 'Auto' && prefersDark));
+
+                if (dark) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (error) {
+                /* No storage access: fall back to the configured scheme. */
+            }
+        })();
+    </script>
+
+    {{ghost_head}}
+
+</head>
+<body class="{{body_class}} min-h-dvh bg-background text-foreground">
+
+<header class="sticky top-0 z-30 h-14 border-b border-border bg-background/95 backdrop-blur">
+    <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+
+        {{!-- Left: publication identity + primary navigation --}}
+        <div class="flex min-w-0 items-center gap-3">
+            <a href="{{@site.url}}" class="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-80">
+                {{#if @site.logo}}
+                    <img class="h-6 w-6 shrink-0 rounded-full object-cover" src="{{img_url @site.logo size="xs"}}" alt="{{@site.title}}" />
+                {{else}}
+                    <span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-foreground"></span>
+                {{/if}}
+                <span class="truncate text-[15px] font-medium tracking-[-0.01em] text-foreground">{{@site.title}}</span>
+            </a>
+
+            <span class="hidden shrink-0 whitespace-nowrap rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline">
+                Ghost Theme
+            </span>
+
+            {{#if @site.navigation}}
+                <nav class="gh-primary-nav hidden whitespace-nowrap xl:block" aria-label="{{t "Primary navigation"}}">
+                    {{navigation}}
+                </nav>
+            {{/if}}
+        </div>
+
+        {{!-- Right: Ghost search, theme toggle and Ghost Portal --}}
+        <div class="flex items-center gap-2">
+            <button
+                type="button"
+                data-ghost-search
+                aria-label="{{t "Search this site"}}"
+                class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-3.5 text-xs text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+            >
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <span class="hidden whitespace-nowrap min-[1400px]:inline">{{t "Search topics or posts"}}</span>
+                <kbd class="hidden rounded bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground min-[1400px]:inline">⌘K</kbd>
+            </button>
+
+            <button
+                type="button"
+                id="themeToggleBtn"
+                title="{{t "Toggle light or dark theme"}}"
+                aria-label="{{t "Toggle light or dark theme"}}"
+                aria-pressed="false"
+                class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+            >
+                <svg class="h-4 w-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                </svg>
+                <svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                </svg>
+            </button>
+
+            {{#if @site.members_enabled}}
+                {{#unless @member}}
+                    {{#unless @site.members_invite_only}}
+                        <a
+                            href="#/portal/signup"
+                            data-portal="signup"
+                            class="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                        >
+                            {{t "Subscribe"}}
+                        </a>
+                    {{else}}
+                        <a
+                            href="#/portal/signin"
+                            data-portal="signin"
+                            class="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                        >
+                            {{t "Sign in"}}
+                        </a>
+                    {{/unless}}
+                {{else}}
+                    <a
+                        href="#/portal/account"
+                        data-portal="account"
+                        class="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-medium text-foreground transition-colors hover:bg-card"
+                    >
+                        {{t "Account"}}
+                    </a>
+                {{/unless}}
+            {{/if}}
+        </div>
+    </div>
+</header>
+
+<main id="site-main">
+    {{!-- All other templates get inserted here, index.hbs, post.hbs, etc --}}
+    {{{body}}}
+</main>
+
+<footer class="border-t border-border">
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p class="text-xs text-muted-foreground">
+            <a href="{{@site.url}}" class="font-medium text-foreground hover:underline">{{@site.title}}</a>
+            &copy; {{date format="YYYY"}}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            {{#social_accounts @site}}
+                <a href="{{href}}" target="_blank" rel="noopener" aria-label="{{name}}" class="transition-colors hover:text-foreground">
+                    {{#> (concat "icons/" type)}}
+                        {{!-- Fallback rendered when no per-platform icon partial exists --}}
+                        <span>{{name}}</span>
+                    {{/undefined}}
+                </a>
+            {{/social_accounts}}
+
+            {{#if @site.secondary_navigation}}
+                <nav aria-label="{{t "Secondary navigation"}}" class="gh-primary-nav">
+                    {{navigation type="secondary"}}
+                </nav>
+            {{/if}}
+
+
+            <a href="https://ghost.org/" target="_blank" rel="noopener" class="transition-colors hover:text-foreground">{{t "Powered by Ghost"}}</a>
+        </div>
+    </div>
+</footer>
+
+{{!-- Shared clipboard toast --}}
+<div id="toastBar" class="toast" role="status" aria-live="polite">Tautan disalin</div>
+
+{{!-- Scripts - light/dark theme, collapsible panels, TOC, reading modes --}}
+<script src="{{asset "built/casper.js"}}" defer></script>
+
+{{!-- Ghost outputs required functional scripts with this tag - it should always be the last thing before the closing body tag --}}
+{{ghost_foot}}
+
+</body>
+</html>

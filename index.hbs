@@ -1,0 +1,120 @@
+{{!< default}}
+{{!-- The tag above means: insert everything in this file
+into the {body} of the default.hbs template --}}
+
+<div class="mx-auto max-w-[1360px] px-4 pt-7 pb-24 sm:px-8 sm:pt-9">
+
+    {{#get "tags" include="count.posts" limit="100" order="name asc" as |topics|}}
+        {{!-- Catalog toolbar: title, topic count, quick filter --}}
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <h1 class="text-base font-medium tracking-[-0.01em] text-foreground">{{t "All topics"}}</h1>
+                <span data-topic-count class="rounded-md bg-card px-2 py-0.5 font-mono text-xs text-muted-foreground">{{topics.length}} {{t "topics"}}</span>
+            </div>
+
+            <nav aria-label="{{t "Filter topics"}}" class="flex flex-wrap items-center gap-1.5">
+                <button
+                    type="button"
+                    data-topic-filter="all"
+                    class="cursor-pointer rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-colors"
+                >
+                    {{t "All"}}
+                </button>
+                <span data-topic-filters class="contents"></span>
+            </nav>
+        </div>
+
+        {{#if topics}}
+            {{!-- Icon bank: the script assigns a coloured icon to each card in turn --}}
+            <div id="topicIconBank" class="hidden" aria-hidden="true">
+                {{> "icons/topic-doc"}}
+                {{> "icons/topic-siren"}}
+                {{> "icons/topic-money"}}
+                {{> "icons/topic-book"}}
+                {{> "icons/topic-warn"}}
+                {{> "icons/topic-abacus"}}
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {{#foreach topics}}
+                    <div class="group relative" data-topic-card data-topic-name="{{name}}">
+                        <div class="relative flex h-[142px] flex-col justify-between rounded-[20px] bg-card p-4 transition-colors hover:bg-card-hover">
+                            <a href="{{url}}" class="absolute inset-0 z-0 rounded-[20px]" aria-label="{{name}}"></a>
+
+                            <div class="pointer-events-none relative z-10 flex items-start justify-between">
+                                <div class="flex h-9 w-9 items-center justify-center" data-topic-icon>
+                                    {{> "icons/topic-doc"}}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    data-tag-menu-trigger="tag-menu-{{slug}}"
+                                    aria-label="{{t "Topic options"}} {{name}}"
+                                    class="pointer-events-auto -mt-1 -mr-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
+                                >
+                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                        <path d="M10 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0 5.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="pointer-events-none relative z-10 pt-2">
+                                <h2 class="truncate text-[15px] font-medium leading-snug text-foreground">{{name}}</h2>
+                                <p class="mt-1 truncate text-[12px] leading-none text-muted-foreground">
+                                    {{plural count.posts empty=(t "No posts yet") singular=(t "1 post") plural=(t "% posts")}}
+                                </p>
+                            </div>
+                        </div>
+
+                        {{!-- Card options menu --}}
+                        <div
+                            id="tag-menu-{{slug}}"
+                            data-tag-menu
+                            class="tag-card-menu absolute top-10 right-0 z-20 hidden w-40 rounded-xl border border-border bg-popover p-1 text-xs"
+                        >
+                            <a href="{{url}}" class="block rounded-lg px-2.5 py-1.5 font-medium text-foreground hover:bg-card">
+                                {{t "Open topic"}}
+                            </a>
+                            <button
+                                type="button"
+                                data-copy-url="{{url absolute="true"}}"
+                                data-copy-message="{{t "Topic link copied"}}"
+                                class="block w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-muted-foreground hover:bg-card hover:text-foreground"
+                            >
+                                {{t "Copy link"}}
+                            </button>
+                        </div>
+
+                        {{!-- Full title tooltip on hover --}}
+                        <div class="pointer-events-none absolute right-1 -bottom-7 z-20 max-w-[230px] translate-y-0.5 opacity-0 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100">
+                            <div class="truncate rounded-full bg-foreground px-3 py-1 text-[11px] font-medium text-background shadow-sm">
+                                {{name}}
+                            </div>
+                        </div>
+                    </div>
+                {{/foreach}}
+            </div>
+        {{else}}
+            <div class="rounded-2xl border border-border bg-surface px-5 py-10 text-center text-sm text-muted-foreground">
+                {{t "No topics yet. Add tags to your posts to build the catalog."}}
+            </div>
+        {{/if}}
+    {{/get}}
+
+    {{!-- Latest posts (Ghost's index collection) --}}
+    <section class="mt-14" aria-labelledby="latest-posts-title">
+        <div class="mb-4 flex items-center justify-between gap-4">
+            <h2 id="latest-posts-title" class="text-base font-medium tracking-[-0.01em] text-foreground">{{t "Latest posts"}}</h2>
+            <span class="rounded-md bg-card px-2 py-0.5 font-mono text-xs text-muted-foreground">{{pagination.total}} {{t "posts"}}</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {{#foreach posts}}
+                {{> "post-list-item"}}
+            {{/foreach}}
+        </div>
+
+        {{pagination}}
+    </section>
+
+</div>

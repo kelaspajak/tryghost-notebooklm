@@ -1,0 +1,60 @@
+{{!--
+
+There are two error files in this theme, one for 404s and one for all other errors.
+This file is the latter, and handles all 400/500 errors that might occur.
+
+Because 500 errors in particular usually happen when a server is struggling, this
+template is as simple as possible. No template dependencies, no JS, no API calls.
+This is to prevent rendering the error-page itself compounding the issue causing
+the error in the first place.
+
+Keep this template as lightweight as you can!
+
+--}}
+
+<!DOCTYPE html>
+<html lang="{{@site.locale}}">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>{{meta_title}}</title>
+    <meta name="HandheldFriendly" content="True" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" type="text/css" href="{{asset "built/screen.css"}}" />
+</head>
+<body class="min-h-dvh bg-background text-foreground">
+    <div class="mx-auto flex min-h-dvh max-w-[740px] flex-col justify-center px-4 py-16">
+        <a href="{{@site.url}}" class="mb-8 inline-flex items-center gap-2.5 text-sm font-medium text-foreground">
+            <span class="inline-block h-2.5 w-2.5 rounded-full bg-foreground"></span>
+            {{@site.title}}
+        </a>
+
+        <section class="rounded-[24px] bg-card px-6 py-12 text-center sm:px-9">
+            <p class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{{t "Error"}}</p>
+            <h1 class="mt-2 text-[48px] font-normal leading-none tracking-[-0.02em] text-foreground">{{statusCode}}</h1>
+            <p class="mx-auto mt-4 max-w-[46ch] text-[15px] leading-[1.75] text-muted-foreground">{{message}}</p>
+            <a href="{{@site.url}}" class="mt-6 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground">
+                {{t "Go to the front page"}} &rarr;
+            </a>
+        </section>
+
+        {{#if errorDetails}}
+            <section class="mt-8 rounded-2xl border border-border bg-surface p-4">
+                <h3 class="mb-3 text-xs font-medium text-foreground">{{t "Theme errors"}}</h3>
+                <ul class="space-y-3 text-xs text-muted-foreground">
+                    {{#foreach errorDetails}}
+                        <li>
+                            <em class="font-mono text-[11px] text-foreground">{{{rule}}}</em>
+
+                            {{#foreach failures}}
+                                <p class="mt-1">Ref: {{ref}}</p>
+                                <p>Message: {{message}}</p>
+                            {{/foreach}}
+                        </li>
+                    {{/foreach}}
+                </ul>
+            </section>
+        {{/if}}
+    </div>
+</body>
+</html>

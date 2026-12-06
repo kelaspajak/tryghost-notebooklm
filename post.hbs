@@ -1,0 +1,302 @@
+{{!< default}}
+{{!-- Single post workspace: related posts, reading canvas, outline & info --}}
+
+{{#post}}
+
+<div class="mx-auto flex max-w-[1440px]" data-reading-workspace data-reading-mode="all">
+
+    <div id="topicIconBank" class="hidden" aria-hidden="true">
+        {{> "icons/topic-doc"}}
+        {{> "icons/topic-siren"}}
+        {{> "icons/topic-money"}}
+        {{> "icons/topic-book"}}
+        {{> "icons/topic-warn"}}
+        {{> "icons/topic-abacus"}}
+    </div>
+
+    {{!-- -----------------------------------------------------------------
+       * Left panel — related posts
+       -------------------------------------------------------------- --}}
+    <aside
+        id="leftSourcesPanel"
+        aria-label="{{t "More posts to read"}}"
+        class="panel-scroll sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 flex-col justify-between overflow-y-auto border-r border-border bg-surface transition-[width] duration-200 md:flex"
+    >
+        <div>
+            <div class="flex h-12 items-center justify-between border-b border-border/70 px-3">
+                <span class="left-panel-label truncate font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    {{t "Sources · Posts"}}
+                </span>
+                <button
+                    type="button"
+                    id="toggleLeftPanelBtn"
+                    title="{{t "Collapse or expand the sources panel"}}"
+                    aria-label="{{t "Collapse or expand the sources panel"}}"
+                    aria-expanded="true"
+                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+                >
+                    <svg id="leftCollapseIcon" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-2">
+                <a
+                    href="{{@site.url}}"
+                    class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+                >
+                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                    </svg>
+                    <span class="left-panel-label truncate">{{t "All topics"}}</span>
+                </a>
+            </div>
+
+            <div class="px-2 pb-4">
+                <div class="left-panel-label mb-1.5 px-2.5 font-mono text-[10px] text-muted-foreground uppercase">
+                    {{#if primary_tag}}{{t "More in"}} {{primary_tag.name}}{{else}}{{t "Latest posts"}}{{/if}}
+                </div>
+
+                <nav aria-label="{{t "Related posts"}}" class="space-y-1">
+                    {{#if primary_tag}}
+                        {{#get "posts" filter=(concat "primary_tag:" primary_tag.slug "+id:-" id) limit="8" as |related|}}
+                            {{#foreach related}}
+                                <a
+                                    href="{{url}}"
+                                    title="{{title}}"
+                                    class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-xs text-muted-foreground transition-colors hover:bg-card/60 hover:text-foreground"
+                                >
+                                    <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border bg-background font-mono text-[10px] text-muted-foreground">
+                                        {{@number}}
+                                    </span>
+                                    <span class="left-panel-label line-clamp-2 leading-snug">{{title}}</span>
+                                </a>
+                            {{else}}
+                                <p class="left-panel-label px-2.5 text-[11px] text-muted-foreground">{{t "No other posts in this topic yet."}}</p>
+                            {{/foreach}}
+                        {{/get}}
+                    {{else}}
+                        {{#get "posts" filter=(concat "id:-" id) limit="8" as |related|}}
+                            {{#foreach related}}
+                                <a
+                                    href="{{url}}"
+                                    title="{{title}}"
+                                    class="flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-xs text-muted-foreground transition-colors hover:bg-card/60 hover:text-foreground"
+                                >
+                                    <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border bg-background font-mono text-[10px] text-muted-foreground">
+                                        {{@number}}
+                                    </span>
+                                    <span class="left-panel-label line-clamp-2 leading-snug">{{title}}</span>
+                                </a>
+                            {{else}}
+                                <p class="left-panel-label px-2.5 text-[11px] text-muted-foreground">{{t "No other posts yet."}}</p>
+                            {{/foreach}}
+                        {{/get}}
+                    {{/if}}
+                </nav>
+            </div>
+        </div>
+
+        {{#if primary_tag}}
+            <div class="border-t border-border/70 p-2.5">
+                <a
+                    href="{{primary_tag.url}}"
+                    class="flex w-full items-center gap-2 rounded-xl bg-card px-2.5 py-2 text-[11px] font-medium text-foreground transition-colors hover:bg-card-hover"
+                >
+                    <svg class="h-3.5 w-3.5 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
+                    </svg>
+                    <span class="left-panel-label truncate">{{primary_tag.name}}</span>
+                </a>
+            </div>
+        {{/if}}
+    </aside>
+
+    {{!-- -----------------------------------------------------------------
+       * Centre panel — the post
+       -------------------------------------------------------------- --}}
+    <main class="min-w-0 flex-1 px-4 pt-6 pb-24 sm:px-8 sm:pt-8">
+        <div class="mx-auto max-w-[740px]">
+
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 md:hidden">
+                <a href="{{@site.url}}" class="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground">
+                    <span>&larr; {{t "All topics"}}</span>
+                </a>
+                {{#if primary_tag}}
+                    <a href="{{primary_tag.url}}" class="max-w-[210px] truncate rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-foreground">
+                        #{{primary_tag.name}}
+                    </a>
+                {{/if}}
+            </div>
+
+            <article
+                data-post-article
+                data-post-index="0"
+                data-post-author="{{primary_author.name}}"
+                data-post-published="{{date format="D MMM YYYY"}}"
+                data-post-reading-time="{{reading_time minute=(t "1 min read") minutes=(t "% min read")}}"
+                data-post-topic="{{#if primary_tag}}{{primary_tag.name}}{{/if}}"
+                class="is-active"
+            >
+                <div class="mb-7 flex flex-col items-end">
+                    <div class="max-w-[90%] rounded-3xl bg-card px-6 py-4 sm:max-w-[82%]">
+                        <h1 class="text-[18px] font-medium leading-snug tracking-[-0.01em] text-foreground sm:text-[20px]">{{title}}</h1>
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center justify-end gap-2 pr-3 text-[11px] text-muted-foreground">
+                        <span>{{primary_author.name}}</span>
+                        <span aria-hidden="true">&middot;</span>
+                        <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
+                        <span aria-hidden="true">&middot;</span>
+                        <span>{{reading_time minute=(t "1 min read") minutes=(t "% min read")}}</span>
+                        {{#if featured}}
+                            <span class="rounded-full bg-card px-2 py-0.5 font-mono text-[10px]">{{t "Featured"}}</span>
+                        {{/if}}
+                    </div>
+                </div>
+
+                {{#if custom_excerpt}}
+                    <p class="mb-6 text-[15px] leading-[1.75] text-muted-foreground">{{custom_excerpt}}</p>
+                {{/if}}
+
+                {{#if feature_image}}
+                    <figure class="mb-7">
+                        <img
+                            class="w-full rounded-2xl object-cover"
+                            srcset="{{img_url feature_image size="s"}} 300w,
+                                    {{img_url feature_image size="m"}} 600w,
+                                    {{img_url feature_image size="l"}} 1000w,
+                                    {{img_url feature_image size="xl"}} 2000w"
+                            sizes="(min-width: 1024px) 740px, 92vw"
+                            src="{{img_url feature_image size="l"}}"
+                            alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}"
+                            fetchpriority="high"
+                            loading="eager"
+                        />
+                        {{#if feature_image_caption}}
+                            <figcaption class="mt-2 text-center text-xs text-muted-foreground">{{feature_image_caption}}</figcaption>
+                        {{/if}}
+                    </figure>
+                {{/if}}
+
+                <div class="gh-content">
+                    {{content}}
+                </div>
+
+                <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        {{#foreach tags}}
+                            <a href="{{url}}" class="rounded-md bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground">#{{name}}</a>
+                        {{/foreach}}
+                    </div>
+                    <button
+                        type="button"
+                        data-copy-url="{{url absolute="true"}}"
+                        data-copy-message="{{t "Post link copied"}}"
+                        class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span>{{t "Copy post link"}}</span>
+                    </button>
+                </div>
+
+                {{#if comments}}
+                    <section class="gh-comments">
+                        {{comments}}
+                    </section>
+                {{/if}}
+            </article>
+
+            {{#if @site.members_enabled}}
+                {{#unless @member}}
+                    <div class="mt-10">
+                        {{> "subscribe-card"}}
+                    </div>
+                {{/unless}}
+            {{/if}}
+
+            {{#get "posts" filter=(concat "id:-" id) limit="3" as |more_posts|}}
+                {{#if more_posts}}
+                    <section class="mt-12 border-t border-border pt-8" aria-labelledby="more-posts-title">
+                        <h2 id="more-posts-title" class="mb-4 text-base font-medium tracking-[-0.01em] text-foreground">{{t "Read next"}}</h2>
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {{#foreach more_posts}}
+                                {{> "post-list-item"}}
+                            {{/foreach}}
+                        </div>
+                    </section>
+                {{/if}}
+            {{/get}}
+        </div>
+    </main>
+
+    {{!-- -----------------------------------------------------------------
+       * Right panel — Outline & Info
+       -------------------------------------------------------------- --}}
+    <aside
+        id="rightOutlinePanel"
+        aria-label="{{t "Table of contents and post metadata"}}"
+        class="panel-scroll sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-72 shrink-0 flex-col justify-between overflow-y-auto border-l border-border bg-surface transition-[width] duration-200 xl:flex"
+    >
+        <div>
+            <div class="flex h-12 items-center justify-between border-b border-border/70 px-3">
+                <button
+                    type="button"
+                    id="toggleRightPanelBtn"
+                    title="{{t "Collapse or expand the outline panel"}}"
+                    aria-label="{{t "Collapse or expand the outline panel"}}"
+                    aria-expanded="true"
+                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+                >
+                    <svg id="rightCollapseIcon" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
+                </button>
+                <span class="right-panel-content truncate font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    {{t "Outline & Info"}}
+                </span>
+            </div>
+
+            <div class="right-panel-content space-y-6 p-4">
+                <div>
+                    <h2 class="mb-2.5 font-mono text-[10px] font-medium tracking-wider text-muted-foreground uppercase">{{t "Post outline"}}</h2>
+                    <nav data-toc-nav aria-label="{{t "Post sections"}}" class="space-y-0.5 text-xs">
+                        <p class="text-[11px] text-muted-foreground">{{t "No subheadings in this post."}}</p>
+                    </nav>
+                </div>
+
+                <div class="border-t border-border/70 pt-5">
+                    <h2 class="mb-3 font-mono text-[10px] font-medium tracking-wider text-muted-foreground uppercase">{{t "Post metadata"}}</h2>
+                    <dl data-post-meta class="space-y-2.5 text-xs">
+                        <div class="flex items-start justify-between gap-3">
+                            <dt class="shrink-0 text-muted-foreground">{{t "Author"}}</dt>
+                            <dd class="truncate text-right text-foreground">{{primary_author.name}}</dd>
+                        </div>
+                        <div class="flex items-start justify-between gap-3">
+                            <dt class="shrink-0 text-muted-foreground">{{t "Published"}}</dt>
+                            <dd class="text-foreground">{{date format="D MMM YYYY"}}</dd>
+                        </div>
+                        <div class="flex items-start justify-between gap-3">
+                            <dt class="shrink-0 text-muted-foreground">{{t "Reading time"}}</dt>
+                            <dd class="text-foreground">{{reading_time minute=(t "1 min read") minutes=(t "% min read")}}</dd>
+                        </div>
+                        {{#if primary_tag}}
+                            <div class="flex items-start justify-between gap-3">
+                                <dt class="shrink-0 text-muted-foreground">{{t "Topic"}}</dt>
+                                <dd class="max-w-[140px] truncate text-foreground">{{primary_tag.name}}</dd>
+                            </div>
+                        {{/if}}
+                    </dl>
+                </div>
+
+                {{> "subscribe-card"}}
+            </div>
+        </div>
+    </aside>
+
+</div>
+
+{{/post}}

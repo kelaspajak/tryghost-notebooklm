@@ -1,0 +1,558 @@
+@import "tailwindcss";
+
+/* Scan the Ghost templates and theme scripts for utility classes. */
+@source "../../*.hbs";
+@source "../../partials/**/*.hbs";
+@source "../js/**/*.js";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens (see DESIGN.md).
+ * Tailwind maps the semantic tokens onto CSS custom properties so the light
+ * and dark palettes only need to be declared once inside :root / .dark.
+ */
+@theme inline {
+    --font-sans: var(--gh-font-body, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    --font-heading: var(--gh-font-heading, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-surface: var(--surface);
+    --color-card: var(--card);
+    --color-card-hover: var(--card-hover);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-popover: var(--popover);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-highlight: var(--highlight);
+}
+
+:root {
+    color-scheme: light;
+
+    /* Ghost injects the theme's font settings through these variables. */
+    --gh-font-heading: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --gh-font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    --background: #ffffff;
+    --foreground: #18181b;
+    --surface: #fafafa;
+    --card: #f3f4f6;
+    --card-hover: #e5e7eb;
+    --muted: #f4f4f5;
+    --muted-foreground: #6b7280;
+    --border: #e4e4e7;
+    --popover: #ffffff;
+    --primary: #18181b;
+    --primary-foreground: #ffffff;
+    --highlight: #fef08a;
+}
+
+.dark {
+    color-scheme: dark;
+    --background: #111111;
+    --foreground: #f4f4f5;
+    --surface: #161618;
+    --card: #1f1f22;
+    --card-hover: #2a2a2e;
+    --muted: #1f1f22;
+    --muted-foreground: #9ca3af;
+    --border: #2c2c30;
+    --popover: #1a1a1d;
+    --primary: #f4f4f5;
+    --primary-foreground: #111111;
+    --highlight: #713f12;
+}
+
+@layer base {
+    *,
+    ::before,
+    ::after {
+        border-color: var(--color-border);
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        background-color: var(--color-background);
+        color: var(--color-foreground);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: var(--font-heading);
+    }
+
+    ::selection {
+        background-color: var(--color-card-hover);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-foreground);
+        outline-offset: 2px;
+    }
+}
+
+/* -------------------------------------------------------------------------
+ * Editorial typography for Ghost's Lexical output (.gh-content)
+ * ---------------------------------------------------------------------- */
+.gh-content {
+    font-size: 15.5px;
+    line-height: 1.78;
+    color: var(--color-foreground);
+    overflow-wrap: break-word;
+}
+
+.gh-content > :first-child {
+    margin-top: 0;
+}
+
+.gh-content > :last-child {
+    margin-bottom: 0;
+}
+
+.gh-content p {
+    margin: 0 0 1.15rem;
+}
+
+.gh-content h1,
+.gh-content h2,
+.gh-content h3,
+.gh-content h4,
+.gh-content h5,
+.gh-content h6 {
+    color: var(--color-foreground);
+}
+
+.gh-content h1 {
+    margin: 2.25rem 0 0.85rem;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    scroll-margin-top: 5rem;
+}
+
+.gh-content h2 {
+    margin: 2rem 0 0.75rem;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    scroll-margin-top: 5rem;
+}
+
+.gh-content h3 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 16.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    scroll-margin-top: 5rem;
+}
+
+.gh-content h4 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 15.5px;
+    font-weight: 600;
+    scroll-margin-top: 5rem;
+}
+
+.gh-content ul,
+.gh-content ol {
+    margin: 0 0 1.15rem;
+    padding-left: 1.35rem;
+}
+
+.gh-content ul {
+    list-style: disc;
+}
+
+.gh-content ol {
+    list-style: decimal;
+}
+
+.gh-content li {
+    margin: 0.35rem 0;
+}
+
+.gh-content li > ul,
+.gh-content li > ol {
+    margin: 0.35rem 0 0.35rem;
+}
+
+.gh-content a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms ease;
+}
+
+.gh-content a:hover {
+    text-decoration-color: var(--color-foreground);
+}
+
+.gh-content strong {
+    font-weight: 600;
+}
+
+.gh-content code {
+    border-radius: 0.375rem;
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.12rem 0.4rem;
+}
+
+.gh-content pre {
+    margin: 1.25rem 0;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 0.85rem;
+    background-color: var(--color-surface);
+    padding: 1rem 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.7;
+}
+
+.gh-content pre code {
+    background: transparent;
+    padding: 0;
+    font-size: inherit;
+}
+
+.gh-content blockquote {
+    margin: 1.25rem 0;
+    border-left: 3px solid var(--color-border);
+    padding-left: 1rem;
+    color: var(--color-muted-foreground);
+    font-style: italic;
+}
+
+.gh-content blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+.gh-content hr {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.gh-content img {
+    height: auto;
+    max-width: 100%;
+    border-radius: 0.85rem;
+}
+
+.gh-content figure {
+    margin: 1.5rem 0;
+}
+
+.gh-content figcaption {
+    margin-top: 0.6rem;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+}
+
+.gh-content table {
+    width: 100%;
+    margin: 1.5rem 0;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.gh-content th,
+.gh-content td {
+    border: 1px solid var(--color-border);
+    padding: 0.5rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+.gh-content th {
+    background-color: var(--color-surface);
+    font-weight: 600;
+}
+
+.gh-content iframe,
+.gh-content video {
+    max-width: 100%;
+    border-radius: 0.85rem;
+}
+
+.gh-content .kg-card {
+    margin: 1.5rem 0;
+}
+
+.gh-content .kg-width-wide,
+.gh-content .kg-width-full {
+    width: 100%;
+}
+
+.gh-content .kg-gallery-container,
+.gh-content .kg-gallery-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.gh-content .kg-gallery-image img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+}
+
+.gh-content .kg-embed-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.gh-content .kg-bookmark-card,
+.gh-content .kg-callout-card,
+.gh-content .kg-toggle-card {
+    border: 1px solid var(--color-border);
+    border-radius: 0.85rem;
+    background-color: var(--color-surface);
+    padding: 1rem;
+}
+
+.gh-content .kg-bookmark-container {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    text-decoration: none;
+}
+
+.gh-content .kg-bookmark-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.gh-content .kg-bookmark-title {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.gh-content .kg-bookmark-description,
+.gh-content .kg-bookmark-metadata {
+    margin-top: 0.35rem;
+    font-size: 12px;
+    color: var(--color-muted-foreground);
+}
+
+.gh-content .kg-bookmark-thumbnail img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 0.6rem;
+}
+
+.gh-content .kg-callout-card {
+    display: flex;
+    gap: 0.85rem;
+}
+
+.gh-content .kg-callout-emoji {
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.gh-content .kg-toggle-card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------
+ * Theme chrome
+ * ---------------------------------------------------------------------- */
+.panel-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+}
+
+.panel-scroll::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+.panel-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.panel-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: var(--color-border);
+}
+
+.tag-card-menu {
+    box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.25);
+}
+
+.toc-link {
+    display: flex;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.5rem;
+    color: var(--color-muted-foreground);
+    text-decoration: none;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.toc-link:hover {
+    background-color: var(--color-card);
+    color: var(--color-foreground);
+}
+
+.toc-link.is-active {
+    background-color: var(--color-card);
+    color: var(--color-foreground);
+    font-weight: 500;
+}
+
+.toc-link--h3 {
+    padding-left: 1.25rem;
+    font-size: 11px;
+}
+
+.toast {
+    position: fixed;
+    bottom: 1.25rem;
+    left: 50%;
+    z-index: 60;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    padding: 0.5rem 1rem;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+}
+
+.toast.is-visible {
+    opacity: 1;
+}
+
+/* Ghost's built-in {{navigation}} and {{pagination}} markup */
+.gh-primary-nav .nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.gh-primary-nav .nav a {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0.4rem 0.7rem;
+    color: var(--color-muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.gh-primary-nav .nav a:hover {
+    background-color: var(--color-card);
+    color: var(--color-foreground);
+}
+
+.gh-pagination,
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2.5rem;
+    font-size: 12px;
+}
+
+.gh-pagination a,
+.gh-pagination span,
+.pagination a,
+.pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    padding: 0 0.75rem;
+}
+
+.gh-pagination a,
+.pagination a {
+    background-color: var(--color-card);
+    color: var(--color-foreground);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+}
+
+.gh-pagination a:hover,
+.pagination a:hover {
+    background-color: var(--color-card-hover);
+}
+
+.gh-pagination .page-number,
+.pagination .page-number {
+    color: var(--color-muted-foreground);
+}
+
+.gh-pagination .current,
+.pagination .current {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+}
+
+.gh-pagination .disabled,
+.pagination .disabled {
+    opacity: 0.4;
+}
+
+/* Ghost comments + members helpers */
+.gh-comments {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 2rem;
+}
+
+/* Screen-reader only helper (Ghost ships one, kept here for older versions) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}

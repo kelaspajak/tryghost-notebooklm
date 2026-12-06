@@ -1,0 +1,123 @@
+{{!< default}}
+{{!-- Standalone page: reading canvas + outline panel, no sources panel --}}
+
+{{#post}}
+
+<div class="mx-auto flex max-w-[1440px]" data-reading-workspace>
+
+    <main class="min-w-0 flex-1 px-4 pt-6 pb-24 sm:px-8 sm:pt-8">
+        <div class="mx-auto max-w-[740px]">
+
+            <div class="mb-4 flex items-center justify-between gap-2 md:hidden">
+                <a href="{{@site.url}}" class="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground">
+                    <span>&larr; {{t "Back to the front page"}}</span>
+                </a>
+            </div>
+
+            <article
+                data-post-article
+                data-post-index="0"
+                data-post-author="{{primary_author.name}}"
+                data-post-published="{{date format="D MMM YYYY"}}"
+                data-post-reading-time="{{reading_time minute=(t "1 min read") minutes=(t "% min read")}}"
+                class="is-active"
+            >
+
+                {{#match @page.show_title_and_feature_image}}
+                    <div class="mb-7 flex flex-col items-end">
+                        <div class="max-w-[90%] rounded-3xl bg-card px-6 py-4 sm:max-w-[82%]">
+                            <h1 class="text-[18px] font-medium leading-snug tracking-[-0.01em] text-foreground sm:text-[20px]">{{title}}</h1>
+                        </div>
+                        <div class="mt-2 flex items-center gap-2 pr-3 text-[11px] text-muted-foreground">
+                            <span>{{t "Page"}}</span>
+                            <span aria-hidden="true">&middot;</span>
+                            <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
+                        </div>
+                    </div>
+
+                    {{#if feature_image}}
+                        <figure class="mb-7">
+                            <img
+                                class="w-full rounded-2xl object-cover"
+                                srcset="{{img_url feature_image size="s"}} 300w,
+                                        {{img_url feature_image size="m"}} 600w,
+                                        {{img_url feature_image size="l"}} 1000w,
+                                        {{img_url feature_image size="xl"}} 2000w"
+                                sizes="(min-width: 1024px) 740px, 92vw"
+                                src="{{img_url feature_image size="l"}}"
+                                alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}"
+                            />
+                            {{#if feature_image_caption}}
+                                <figcaption class="mt-2 text-center text-xs text-muted-foreground">{{feature_image_caption}}</figcaption>
+                            {{/if}}
+                        </figure>
+                    {{/if}}
+                {{/match}}
+
+                <div class="gh-content">
+                    {{content}}
+                </div>
+
+                <div class="mt-7 flex flex-wrap items-center justify-end gap-3 border-t border-border/70 pt-4">
+                    <button
+                        type="button"
+                        data-copy-url="{{url absolute="true"}}"
+                        data-copy-message="{{t "Page link copied"}}"
+                        class="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span>{{t "Copy page link"}}</span>
+                    </button>
+                </div>
+
+                {{#if comments}}
+                    <section class="gh-comments">
+                        {{comments}}
+                    </section>
+                {{/if}}
+            </article>
+        </div>
+    </main>
+
+    <aside
+        id="rightOutlinePanel"
+        aria-label="{{t "Table of contents"}}"
+        class="panel-scroll sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-72 shrink-0 flex-col justify-between overflow-y-auto border-l border-border bg-surface transition-[width] duration-200 xl:flex"
+    >
+        <div>
+            <div class="flex h-12 items-center justify-between border-b border-border/70 px-3">
+                <button
+                    type="button"
+                    id="toggleRightPanelBtn"
+                    title="{{t "Collapse or expand the outline panel"}}"
+                    aria-label="{{t "Collapse or expand the outline panel"}}"
+                    aria-expanded="true"
+                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+                >
+                    <svg id="rightCollapseIcon" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
+                </button>
+                <span class="right-panel-content truncate font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                    {{t "Outline"}}
+                </span>
+            </div>
+
+            <div class="right-panel-content space-y-6 p-4">
+                <div>
+                    <h2 class="mb-2.5 font-mono text-[10px] font-medium tracking-wider text-muted-foreground uppercase">{{t "Page outline"}}</h2>
+                    <nav data-toc-nav aria-label="{{t "Page sections"}}" class="space-y-0.5 text-xs">
+                        <p class="text-[11px] text-muted-foreground">{{t "No subheadings on this page."}}</p>
+                    </nav>
+                </div>
+
+                {{> "subscribe-card"}}
+            </div>
+        </div>
+    </aside>
+
+</div>
+
+{{/post}}
