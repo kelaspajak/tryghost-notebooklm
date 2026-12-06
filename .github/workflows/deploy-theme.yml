@@ -2,18 +2,13 @@ name: Deploy Theme
 on:
   push:
     branches:
+      - master
       - main
-
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
+      - uses: actions/checkout@v4
       - name: Deploy Ghost Theme
         uses: TryGhost/action-deploy-theme@v1
         with:
