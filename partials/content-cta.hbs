@@ -1,0 +1,52 @@
+{{!-- Custom Ghost content CTA for gated posts (members / paid / tiers) --}}
+<aside class="not-prose my-8 rounded-[20px] border border-border bg-card p-6 text-center text-foreground sm:p-8">
+    <div class="mx-auto max-w-md">
+        <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+            </svg>
+        </div>
+
+        <h2 class="text-base font-medium tracking-[-0.01em] text-foreground sm:text-lg">
+            {{#has visibility="paid"}}
+                {{t "This post is for paying subscribers only"}}
+            {{/has}}
+            {{#has visibility="members"}}
+                {{t "This post is for subscribers only"}}
+            {{/has}}
+            {{#has visibility="tiers"}}
+                {{t "This post is for subscribers on the {tiers} only" tiers=tiers}}
+            {{/has}}
+        </h2>
+
+        <div class="mt-5 flex flex-col items-center gap-3">
+            {{#if @member}}
+                <a
+                    href="#/portal/account/plans"
+                    data-portal="account/plans"
+                    class="inline-flex items-center justify-center rounded-full bg-primary px-6 py-2.5 text-xs font-medium !text-primary-foreground no-underline transition-opacity hover:opacity-90"
+                >
+                    {{t "Upgrade now"}}
+                </a>
+            {{else}}
+                <a
+                    href="#/portal/signup"
+                    data-portal="signup"
+                    class="inline-flex items-center justify-center rounded-full bg-primary px-6 py-2.5 text-xs font-medium !text-primary-foreground no-underline transition-opacity hover:opacity-90"
+                >
+                    {{t "Subscribe now"}}
+                </a>
+                <p class="text-xs text-muted-foreground">
+                    {{t "Already have an account?"}}
+                    <a
+                        href="#/portal/signin"
+                        data-portal="signin"
+                        class="font-medium text-foreground underline underline-offset-4 transition-opacity hover:opacity-80"
+                    >
+                        {{t "Sign in"}}
+                    </a>
+                </p>
+            {{/if}}
+        </div>
+    </div>
+</aside>

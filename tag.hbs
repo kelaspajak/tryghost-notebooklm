@@ -134,10 +134,19 @@
                             </p>
                         </div>
 
-                        <svg aria-hidden="true" viewBox="0 0 180 120" fill="none" class="pointer-events-none absolute -right-2 -bottom-2 h-28 w-44 text-foreground/[0.06] sm:h-32 sm:w-48">
-                            <circle cx="96" cy="40" r="11" stroke="currentColor" stroke-width="8" />
-                            <path d="M72 118V74C72 65.1634 79.1634 58 88 58C96.8366 58 104 65.1634 104 74V96C104 103.732 110.268 110 118 110C125.732 110 132 103.732 132 96V48C132 36.9543 140.954 28 152 28C163.046 28 172 36.9543 172 48V118" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
-                        </svg>
+                        {{#if feature_image}}
+                            <img
+                                src="{{img_url feature_image size="l"}}"
+                                alt="{{name}}"
+                                class="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                            />
+                            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/90 via-background/60 to-background/30" aria-hidden="true"></div>
+                        {{else}}
+                            <svg aria-hidden="true" viewBox="0 0 180 120" fill="none" class="pointer-events-none absolute -right-2 -bottom-2 h-28 w-44 text-foreground/[0.06] sm:h-32 sm:w-48">
+                                <circle cx="96" cy="40" r="11" stroke="currentColor" stroke-width="8" />
+                                <path d="M72 118V74C72 65.1634 79.1634 58 88 58C96.8366 58 104 65.1634 104 74V96C104 103.732 110.268 110 118 110C125.732 110 132 103.732 132 96V48C132 36.9543 140.954 28 152 28C163.046 28 172 36.9543 172 48V118" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
+                            </svg>
+                        {{/if}}
                     </div>
 
                     {{#if description}}
