@@ -2,7 +2,7 @@
 {{!-- The tag above means: insert everything in this file
 into the {body} of the default.hbs template --}}
 
-<div class="mx-auto max-w-[1360px] px-4 pt-7 pb-24 sm:px-8 sm:pt-9">
+<main class="mx-auto max-w-[1360px] px-4 pt-7 pb-24 sm:px-8 sm:pt-9">
 
     {{#get "tags" include="count.posts" limit="100" order="name asc" as |topics|}}
         {{!-- Catalog toolbar: title, topic count, quick filter --}}
@@ -12,16 +12,17 @@ into the {body} of the default.hbs template --}}
                 <span data-topic-count class="rounded-md bg-card px-2 py-0.5 font-mono text-xs text-muted-foreground"><span data-topic-count-value>{{topics.length}}</span> {{t "topics"}}</span>
             </div>
 
-            <nav aria-label="{{t "Filter topics"}}" class="flex flex-wrap items-center gap-1.5">
+            <div role="group" aria-label="{{t "Filter topics"}}" class="flex flex-wrap items-center gap-1.5">
                 <button
                     type="button"
                     data-topic-filter="all"
+                    aria-pressed="true"
                     class="cursor-pointer rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-colors"
                 >
                     {{t "All"}}
                 </button>
                 <span data-topic-filters class="contents"></span>
-            </nav>
+            </div>
         </div>
 
         {{#if topics}}
@@ -52,6 +53,8 @@ into the {body} of the default.hbs template --}}
                                     type="button"
                                     data-tag-menu-trigger="tag-menu-{{slug}}"
                                     aria-label="{{t "Topic options"}} {{name}}"
+                                    aria-expanded="false"
+                                    aria-controls="tag-menu-{{slug}}"
                                     class="pointer-events-auto -mt-1 -mr-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
                                 >
                                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -120,4 +123,4 @@ into the {body} of the default.hbs template --}}
         {{pagination}}
     </section>
 
-</div>
+</main>

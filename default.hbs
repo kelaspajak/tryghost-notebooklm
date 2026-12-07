@@ -44,6 +44,8 @@
 </head>
 <body class="{{body_class}} min-h-dvh bg-background text-foreground">
 
+<a href="#site-main" class="absolute -top-20 left-4 z-[60] rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-[top] focus:top-4">{{t "Skip to main content"}}</a>
+
 <header class="sticky top-0 z-30 h-14 border-b border-border bg-background/95 backdrop-blur">
     <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
 
@@ -66,7 +68,7 @@
 
             <a href="{{@site.url}}" class="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-80">
                 {{#if @site.logo}}
-                    <img class="h-6 w-6 shrink-0 rounded-full object-cover" src="{{img_url @site.logo size="xs"}}" alt="{{@site.title}}" />
+                    <img class="h-6 w-6 shrink-0 rounded-full object-cover" src="{{img_url @site.logo size="xs"}}" alt="" width="24" height="24" />
                 {{else}}
                     <span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-foreground"></span>
                 {{/if}}
@@ -117,7 +119,7 @@
                         <a
                             href="#/portal/signup"
                             data-portal="signup"
-                            class="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                            class="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
                         >
                             {{t "Subscribe"}}
                         </a>
@@ -125,7 +127,7 @@
                         <a
                             href="#/portal/signin"
                             data-portal="signin"
-                            class="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                            class="inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
                         >
                             {{t "Sign in"}}
                         </a>
@@ -134,7 +136,7 @@
                     <a
                         href="#/portal/account"
                         data-portal="account"
-                        class="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-medium text-foreground transition-colors hover:bg-card"
+                        class="inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-medium text-foreground transition-colors hover:bg-card"
                     >
                         {{t "Account"}}
                     </a>
@@ -174,10 +176,10 @@
 
 <div id="drawerOverlay" class="fixed inset-0 z-40 hidden bg-foreground/20 backdrop-blur-sm" aria-hidden="true"></div>
 
-<main id="site-main">
+<div id="site-main" tabindex="-1">
     {{!-- All other templates get inserted here, index.hbs, post.hbs, etc --}}
     {{{body}}}
-</main>
+</div>
 
 <footer class="border-t border-border">
     <div class="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -188,7 +190,7 @@
 
         <div class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
             {{#social_accounts @site}}
-                <a href="{{href}}" target="_blank" rel="noopener" aria-label="{{name}}" class="transition-colors hover:text-foreground">
+                <a href="{{href}}" target="_blank" rel="noopener" aria-label="{{name}}" class="inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-card hover:text-foreground">
                     {{#> (concat "icons/" type)}}
                         {{!-- Fallback rendered when no per-platform icon partial exists --}}
                         <span>{{name}}</span>
