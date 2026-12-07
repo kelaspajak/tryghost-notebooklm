@@ -128,15 +128,18 @@
                     <span>&larr; {{t "All topics"}}</span>
                 </a>
                 <div class="ml-auto flex min-w-0 items-center gap-2">
-                    <select
-                        data-mobile-post-select
-                        aria-label="{{t "Choose a post in this topic"}}"
-                        class="max-w-[210px] min-w-0 truncate rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-foreground md:hidden"
-                    >
-                        {{#foreach posts}}
-                            <option value="{{@index}}"{{#if @first}} selected{{/if}}>{{@number}}. {{title}}</option>
-                        {{/foreach}}
-                    </select>
+                    <div class="min-w-0 md:hidden">
+                        <label for="mobilePostSelect" class="mb-1 block text-[10px] font-medium tracking-wider text-muted-foreground uppercase">{{t "Choose a post in this topic"}}</label>
+                        <select
+                            id="mobilePostSelect"
+                            data-mobile-post-select
+                            class="block max-w-[210px] min-w-0 cursor-pointer truncate rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-foreground"
+                        >
+                            {{#foreach posts}}
+                                <option value="{{@index}}"{{#if @first}} selected{{/if}}>{{@number}}. {{title}}</option>
+                            {{/foreach}}
+                        </select>
+                    </div>
                     <button
                         type="button"
                         data-drawer-open="leftSourcesPanel"
@@ -172,7 +175,8 @@
                             {{> "icons/topic-doc"}}
                         </div>
 
-                        <div class="relative z-10 max-w-[85%]">
+                        {{!-- Solid panel keeps the title legible over any feature image (R-25). --}}
+                        <div class="relative z-10 max-w-[85%] rounded-2xl bg-background px-4 py-3">
                             <h1 class="text-[24px] font-normal leading-tight tracking-[-0.02em] text-foreground sm:text-[30px]">{{name}}</h1>
                             <p class="mt-2.5 text-[13px] text-muted-foreground">
                                 {{plural @root.pagination.total empty=(t "No posts yet") singular=(t "1 post") plural=(t "% posts")}}
@@ -187,7 +191,9 @@
                         {{#if feature_image}}
                             <img
                                 src="{{img_url feature_image size="l"}}"
-                                alt="{{name}}"
+                                alt=""
+                                fetchpriority="high"
+                                decoding="async"
                                 class="pointer-events-none absolute inset-0 h-full w-full object-cover"
                             />
                             <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/90 via-background/60 to-background/30" aria-hidden="true"></div>

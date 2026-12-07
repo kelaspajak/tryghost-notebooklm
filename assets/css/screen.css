@@ -44,7 +44,7 @@
     --card: #f3f4f6;
     --card-hover: #e5e7eb;
     --muted: #f4f4f5;
-    --muted-foreground: #6b7280;
+    --muted-foreground: #5b6270;
     --border: #e4e4e7;
     --popover: #ffffff;
     --primary: #18181b;
@@ -103,6 +103,14 @@
     :focus-visible {
         outline: 2px solid var(--color-foreground);
         outline-offset: 2px;
+    }
+
+    /* R-03: every button and select keeps a 44px touch target without
+       changing the icon or label size. */
+    button,
+    select {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
     }
 }
 
@@ -273,6 +281,9 @@
 }
 
 .gh-content table {
+    /* Wide tables scroll inside the content column instead of the page (R-03). */
+    display: block;
+    overflow-x: auto;
     width: 100%;
     margin: 1.5rem 0;
     border-collapse: collapse;
@@ -386,6 +397,12 @@
 /* -------------------------------------------------------------------------
  * Theme chrome
  * ---------------------------------------------------------------------- */
+/* Social icons are inline SVGs without their own size (R-39). */
+.icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
 .panel-scroll {
     scrollbar-width: thin;
     scrollbar-color: var(--color-border) transparent;
@@ -554,6 +571,21 @@
     margin-top: 2.5rem;
     border-top: 1px solid var(--color-border);
     padding-top: 2rem;
+}
+
+/* R-39: motion is decorative, so honour the system preference. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 /* Screen-reader only helper (Ghost ships one, kept here for older versions) */

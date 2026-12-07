@@ -11,6 +11,12 @@
     'use strict';
 
     var root = document.documentElement;
+    var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+
+    function scrollToY(top) {
+        window.scrollTo({top: top, behavior: reduceMotion.matches ? 'auto' : 'smooth'});
+    }
+
     var storage = {
         get: function (key) {
             try {
@@ -343,6 +349,25 @@
     /* ---------------------------------------------------------------------
      * Topic cards (index)
      * ------------------------------------------------------------------ */
+    function tagMenuTrigger(menu) {
+        return document.querySelector('[data-tag-menu-trigger="' + menu.id + '"]');
+    }
+
+    function closeTagMenus(returnFocus) {
+        document.querySelectorAll('[data-tag-menu]').forEach(function (menu) {
+            var wasOpen = !menu.classList.contains('hidden');
+            menu.classList.add('hidden');
+
+            var trigger = tagMenuTrigger(menu);
+            if (trigger) {
+                trigger.setAttribute('aria-expanded', 'false');
+                if (returnFocus && wasOpen) {
+                    trigger.focus();
+                }
+            }
+        });
+    }
+
     document.querySelectorAll('[data-tag-menu-trigger]').forEach(function (trigger) {
         trigger.addEventListener('click', function (event) {
             event.preventDefault();
@@ -352,18 +377,38 @@
                 return;
             }
 
-            var wasHidden = menu.classList.contains('hidden');
-            document.querySelectorAll('[data-tag-menu]').forEach(function (item) {
-                item.classList.add('hidden');
-            });
-            menu.classList.toggle('hidden', !wasHidden);
+            var willOpen = menu.classList.contains('hidden');
+            closeTagMenus(false);
+
+            if (!willOpen) {
+                trigger.focus();
+                return;
+            }
+
+            menu.classList.remove('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+
+            var first = menu.querySelector('a[href], button:not([disabled])');
+            if (first) {
+                first.focus();
+            }
         });
     });
 
     document.addEventListener('click', function () {
-        document.querySelectorAll('[data-tag-menu]').forEach(function (menu) {
-            menu.classList.add('hidden');
-        });
+        closeTagMenus(false);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') {
+            return;
+        }
+
+        var openMenu = document.querySelector('[data-tag-menu]:not(.hidden)');
+        if (openMenu) {
+            event.preventDefault();
+            closeTagMenus(true);
+        }
     });
 
     var iconBank = document.getElementById('topicIconBank');
@@ -402,6 +447,7 @@
             button.type = 'button';
             button.className = 'cursor-pointer rounded-full bg-card px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-card-hover hover:text-foreground';
             button.setAttribute('data-topic-filter', letter);
+            button.setAttribute('aria-pressed', 'false');
             button.textContent = letter;
             filterHolder.appendChild(button);
         });
@@ -415,6 +461,7 @@
 
                 filterButtons.forEach(function (other) {
                     var isCurrent = other === button;
+                    other.setAttribute('aria-pressed', String(isCurrent));
                     other.classList.toggle('bg-primary', isCurrent);
                     other.classList.toggle('text-primary-foreground', isCurrent);
                     other.classList.toggle('bg-card', !isCurrent);
@@ -658,10 +705,10 @@
                 }
 
                 if (workspace.getAttribute('data-reading-mode') === 'single') {
-                    window.scrollTo({top: 0, behavior: 'smooth'});
+                    scrollToY(0);
                 } else {
                     var top = article.getBoundingClientRect().top + window.scrollY - 72;
-                    window.scrollTo({top: top, behavior: 'smooth'});
+                    scrollToY(top);
                 }
             });
         });
@@ -670,7 +717,7 @@
         if (select) {
             select.addEventListener('change', function () {
                 setActivePost(select.value);
-                window.scrollTo({top: 0, behavior: 'smooth'});
+                scrollToY(0);
             });
         }
 
@@ -720,7 +767,7 @@
                 }
 
                 var top = target.getBoundingClientRect().top + window.scrollY - 72;
-                window.scrollTo({top: top, behavior: 'smooth'});
+                scrollToY(top);
             });
         }
     }

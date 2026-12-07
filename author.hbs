@@ -1,14 +1,14 @@
 {{!< default}}
 {{!-- Author archive: profile hero plus the author's posts in the catalog style --}}
 
-<div class="mx-auto max-w-[1360px] px-4 pt-7 pb-24 sm:px-8 sm:pt-9">
+<main class="mx-auto max-w-[1360px] px-4 pt-7 pb-24 sm:px-8 sm:pt-9">
 
     {{#author}}
         <section class="mb-8" aria-label="{{t "Author profile"}}">
             <div class="relative overflow-hidden rounded-[24px] bg-card px-6 py-7 sm:px-9 sm:py-8">
                 <div class="relative z-10 flex flex-wrap items-center gap-5">
                     {{#if profile_image}}
-                        <img class="h-16 w-16 rounded-full object-cover" src="{{img_url profile_image size="s"}}" alt="{{name}}" />
+                        <img class="h-16 w-16 rounded-full object-cover" src="{{img_url profile_image size="s"}}" alt="{{name}}" width="64" height="64" />
                     {{else}}
                         <span class="flex h-16 w-16 items-center justify-center rounded-full bg-background text-muted-foreground">
                             <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
@@ -70,4 +70,4 @@
 
     {{pagination}}
 
-</div>
+</main>
