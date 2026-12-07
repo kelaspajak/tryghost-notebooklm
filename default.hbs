@@ -49,6 +49,21 @@
 
         {{!-- Left: publication identity + primary navigation --}}
         <div class="flex min-w-0 items-center gap-3">
+            {{#if @site.navigation}}
+                <button
+                    type="button"
+                    data-drawer-open="siteNavDrawer"
+                    aria-label="{{t "Menu"}}"
+                    aria-controls="siteNavDrawer"
+                    aria-expanded="false"
+                    class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:bg-card hover:text-foreground xl:hidden"
+                >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+                    </svg>
+                </button>
+            {{/if}}
+
             <a href="{{@site.url}}" class="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-80">
                 {{#if @site.logo}}
                     <img class="h-6 w-6 shrink-0 rounded-full object-cover" src="{{img_url @site.logo size="xs"}}" alt="{{@site.title}}" />
@@ -129,6 +144,36 @@
     </div>
 </header>
 
+{{!-- Primary navigation as a drawer below the xl breakpoint --}}
+{{#if @site.navigation}}
+    <aside
+        id="siteNavDrawer"
+        aria-label="{{t "Primary navigation"}}"
+        class="invisible fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col overflow-y-auto border-r border-border bg-surface transition-transform duration-200 data-[open=true]:visible data-[open=true]:translate-x-0 xl:hidden"
+    >
+        <div class="flex h-12 shrink-0 items-center justify-between border-b border-border/70 px-3">
+            <span class="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                {{t "Primary navigation"}}
+            </span>
+            <button
+                type="button"
+                data-drawer-close
+                aria-label="{{t "Close"}}"
+                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+            >
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <nav class="gh-primary-nav gh-nav-drawer p-3" aria-label="{{t "Primary navigation"}}">
+            {{navigation}}
+        </nav>
+    </aside>
+{{/if}}
+
+<div id="drawerOverlay" class="fixed inset-0 z-40 hidden bg-foreground/20 backdrop-blur-sm" aria-hidden="true"></div>
+
 <main id="site-main">
     {{!-- All other templates get inserted here, index.hbs, post.hbs, etc --}}
     {{{body}}}
@@ -163,8 +208,23 @@
     </div>
 </footer>
 
+{{!-- Strings used by the theme script, kept in markup so they stay translatable --}}
+<div
+    id="themeI18n"
+    class="hidden"
+    data-copied="{{t "Link copied"}}"
+    data-copy-failed="{{t "Could not copy link"}}"
+    data-empty-outline="{{t "No subheadings in this post."}}"
+    data-author="{{t "Author"}}"
+    data-published="{{t "Published"}}"
+    data-reading-time="{{t "Reading time"}}"
+    data-topic="{{t "Topic"}}"
+    data-mode-all="{{t "Mode: All posts"}}"
+    data-mode-single="{{t "Mode: Single post"}}"
+></div>
+
 {{!-- Shared clipboard toast --}}
-<div id="toastBar" class="toast" role="status" aria-live="polite">Tautan disalin</div>
+<div id="toastBar" class="toast" role="status" aria-live="polite">{{t "Link copied"}}</div>
 
 {{!-- Scripts - light/dark theme, collapsible panels, TOC, reading modes --}}
 <script src="{{asset "built/casper.js"}}" defer></script>

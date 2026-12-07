@@ -9,7 +9,7 @@ into the {body} of the default.hbs template --}}
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-2.5">
                 <h1 class="text-base font-medium tracking-[-0.01em] text-foreground">{{t "All topics"}}</h1>
-                <span data-topic-count class="rounded-md bg-card px-2 py-0.5 font-mono text-xs text-muted-foreground">{{topics.length}} {{t "topics"}}</span>
+                <span data-topic-count class="rounded-md bg-card px-2 py-0.5 font-mono text-xs text-muted-foreground"><span data-topic-count-value>{{topics.length}}</span> {{t "topics"}}</span>
             </div>
 
             <nav aria-label="{{t "Filter topics"}}" class="flex flex-wrap items-center gap-1.5">
@@ -37,6 +37,7 @@ into the {body} of the default.hbs template --}}
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {{#foreach topics}}
+                    {{!-- Deliberate editorial rule: a topic earns a card at 6+ posts. --}}
                     {{#match count.posts ">=" 6}}
                     <div class="group relative" data-topic-card data-topic-name="{{name}}">
                         <div class="relative flex h-[142px] flex-col justify-between rounded-[20px] bg-card p-4 transition-colors hover:bg-card-hover">

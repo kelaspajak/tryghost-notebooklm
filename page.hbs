@@ -3,15 +3,39 @@
 
 {{#post}}
 
+<div
+    data-reading-progress
+    class="pointer-events-none fixed inset-x-0 top-14 z-20 h-0.5"
+    role="progressbar"
+    aria-label="{{t "Reading progress"}}"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+>
+    <span class="block h-full w-0 bg-foreground transition-[width] duration-75"></span>
+</div>
+
 <div class="mx-auto flex max-w-[1440px]" data-reading-workspace>
 
     <main class="min-w-0 flex-1 px-4 pt-6 pb-24 sm:px-8 sm:pt-8">
         <div class="mx-auto max-w-[740px]">
 
-            <div class="mb-4 flex items-center justify-between gap-2 md:hidden">
-                <a href="{{@site.url}}" class="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground">
+            <div class="mb-4 flex items-center justify-between gap-2 xl:hidden">
+                <a href="{{@site.url}}" class="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground md:hidden">
                     <span>&larr; {{t "Back to the front page"}}</span>
                 </a>
+                <button
+                    type="button"
+                    data-drawer-open="rightOutlinePanel"
+                    aria-label="{{t "Open outline panel"}}"
+                    aria-controls="rightOutlinePanel"
+                    aria-expanded="false"
+                    class="ml-auto flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:bg-card hover:text-foreground xl:hidden"
+                >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h13" />
+                    </svg>
+                </button>
             </div>
 
             <article
@@ -84,7 +108,7 @@
     <aside
         id="rightOutlinePanel"
         aria-label="{{t "Table of contents"}}"
-        class="panel-scroll sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-72 shrink-0 flex-col justify-between overflow-y-auto border-l border-border bg-surface transition-[width] duration-200 xl:flex"
+        class="panel-scroll invisible fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] translate-x-full flex-col justify-between overflow-y-auto border-l border-border bg-surface transition-transform duration-200 data-[open=true]:visible data-[open=true]:translate-x-0 xl:visible xl:sticky xl:top-14 xl:bottom-auto xl:right-auto xl:z-auto xl:h-[calc(100dvh-3.5rem)] xl:w-72 xl:max-w-none xl:shrink-0 xl:translate-x-0 xl:transition-[width]"
     >
         <div>
             <div class="flex h-12 items-center justify-between border-b border-border/70 px-3">
@@ -94,7 +118,7 @@
                     title="{{t "Collapse or expand the outline panel"}}"
                     aria-label="{{t "Collapse or expand the outline panel"}}"
                     aria-expanded="true"
-                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+                    class="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground xl:flex"
                 >
                     <svg id="rightCollapseIcon" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -103,6 +127,16 @@
                 <span class="right-panel-content truncate font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
                     {{t "Outline"}}
                 </span>
+                <button
+                    type="button"
+                    data-drawer-close
+                    aria-label="{{t "Close"}}"
+                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground xl:hidden"
+                >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
 
             <div class="right-panel-content space-y-6 p-4">
@@ -113,7 +147,9 @@
                     </nav>
                 </div>
 
-                {{> "subscribe-card"}}
+                {{#if @site.members_enabled}}
+                    {{> "subscribe-card"}}
+                {{/if}}
             </div>
         </div>
     </aside>

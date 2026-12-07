@@ -483,6 +483,18 @@
     color: var(--color-foreground);
 }
 
+/* Same markup as the inline nav, stacked for the mobile drawer. */
+.gh-nav-drawer .nav {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.gh-nav-drawer .nav a {
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    font-size: 13px;
+}
+
 .gh-pagination,
 .pagination {
     display: flex;

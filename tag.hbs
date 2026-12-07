@@ -1,6 +1,18 @@
 {{!< default}}
 {{!-- Topic workspace: left sources panel, centre reading canvas, right outline --}}
 
+<div
+    data-reading-progress
+    class="pointer-events-none fixed inset-x-0 top-14 z-20 h-0.5"
+    role="progressbar"
+    aria-label="{{t "Reading progress"}}"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+>
+    <span class="block h-full w-0 bg-foreground transition-[width] duration-75"></span>
+</div>
+
 <div class="mx-auto flex max-w-[1440px]" data-reading-workspace data-reading-mode="all">
 
     {{!-- Hidden icon bank, distributed to topic icons by the theme script --}}
@@ -19,25 +31,37 @@
     <aside
         id="leftSourcesPanel"
         aria-label="{{t "Posts in this topic"}}"
-        class="panel-scroll sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 flex-col justify-between overflow-y-auto border-r border-border bg-surface transition-[width] duration-200 md:flex"
+        class="panel-scroll invisible fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col justify-between overflow-y-auto border-r border-border bg-surface transition-transform duration-200 data-[open=true]:visible data-[open=true]:translate-x-0 md:visible md:sticky md:top-14 md:bottom-auto md:left-auto md:z-auto md:h-[calc(100dvh-3.5rem)] md:w-64 md:max-w-none md:shrink-0 md:translate-x-0 md:transition-[width]"
     >
         <div>
             <div class="flex h-12 items-center justify-between border-b border-border/70 px-3">
                 <span class="left-panel-label truncate font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
                     {{t "Sources · Posts"}}
                 </span>
-                <button
-                    type="button"
-                    id="toggleLeftPanelBtn"
-                    title="{{t "Collapse or expand the sources panel"}}"
-                    aria-label="{{t "Collapse or expand the sources panel"}}"
-                    aria-expanded="true"
-                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
-                >
-                    <svg id="leftCollapseIcon" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                    </svg>
-                </button>
+                <div class="flex items-center gap-1">
+                    <button
+                        type="button"
+                        data-drawer-close
+                        aria-label="{{t "Close"}}"
+                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground md:hidden"
+                    >
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        id="toggleLeftPanelBtn"
+                        title="{{t "Collapse or expand the sources panel"}}"
+                        aria-label="{{t "Collapse or expand the sources panel"}}"
+                        aria-expanded="true"
+                        class="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground md:flex"
+                    >
+                        <svg id="leftCollapseIcon" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <div class="p-2">
@@ -99,19 +123,45 @@
         <div class="mx-auto max-w-[740px]">
 
             {{!-- Mobile navigation --}}
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 md:hidden">
-                <a href="{{@site.url}}" class="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 xl:hidden">
+                <a href="{{@site.url}}" class="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-xs font-medium text-foreground md:hidden">
                     <span>&larr; {{t "All topics"}}</span>
                 </a>
-                <select
-                    data-mobile-post-select
-                    aria-label="{{t "Choose a post in this topic"}}"
-                    class="max-w-[210px] truncate rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-foreground"
-                >
-                    {{#foreach posts}}
-                        <option value="{{@index}}"{{#if @first}} selected{{/if}}>{{@number}}. {{title}}</option>
-                    {{/foreach}}
-                </select>
+                <div class="ml-auto flex min-w-0 items-center gap-2">
+                    <select
+                        data-mobile-post-select
+                        aria-label="{{t "Choose a post in this topic"}}"
+                        class="max-w-[210px] min-w-0 truncate rounded-full border border-border bg-surface px-3 py-1.5 text-xs text-foreground md:hidden"
+                    >
+                        {{#foreach posts}}
+                            <option value="{{@index}}"{{#if @first}} selected{{/if}}>{{@number}}. {{title}}</option>
+                        {{/foreach}}
+                    </select>
+                    <button
+                        type="button"
+                        data-drawer-open="leftSourcesPanel"
+                        aria-label="{{t "Open sources panel"}}"
+                        aria-controls="leftSourcesPanel"
+                        aria-expanded="false"
+                        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:bg-card hover:text-foreground md:hidden"
+                    >
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.5h16.5v15H3.75zM9 4.5v15" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        data-drawer-open="rightOutlinePanel"
+                        aria-label="{{t "Open outline panel"}}"
+                        aria-controls="rightOutlinePanel"
+                        aria-expanded="false"
+                        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:bg-card hover:text-foreground xl:hidden"
+                    >
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h13" />
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             {{!-- Hero banner --}}
@@ -154,17 +204,31 @@
                     {{/if}}
 
                     <div class="relative mt-5 flex items-center justify-between border-b border-border pb-5">
-                        <button
-                            type="button"
-                            data-copy-url="current"
-                            data-copy-message="{{t "Topic link copied"}}"
-                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-card-hover"
-                        >
-                            <svg class="h-3.5 w-3.5 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
-                            </svg>
-                            <span>{{t "Copy topic link"}}</span>
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                data-copy-url="current"
+                                data-copy-message="{{t "Topic link copied"}}"
+                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-card-hover"
+                            >
+                                <svg class="h-3.5 w-3.5 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                                </svg>
+                                <span>{{t "Copy topic link"}}</span>
+                            </button>
+                            <button
+                                type="button"
+                                data-share
+                                data-share-url="current"
+                                data-share-title="{{name}}"
+                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-card-hover"
+                            >
+                                <svg class="h-3.5 w-3.5 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+                                </svg>
+                                <span>{{t "Share"}}</span>
+                            </button>
+                        </div>
 
                         <button
                             type="button"
@@ -201,7 +265,7 @@
                                 </h2>
                             </div>
                             <div class="mt-2 flex items-center gap-2 pr-3 text-[11px] text-muted-foreground">
-                                <span>{{primary_author.name}}</span>
+                                <a href="{{primary_author.url}}" class="transition-colors hover:text-foreground">{{primary_author.name}}</a>
                                 <span aria-hidden="true">&middot;</span>
                                 <time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time>
                                 <span aria-hidden="true">&middot;</span>
@@ -245,7 +309,7 @@
     <aside
         id="rightOutlinePanel"
         aria-label="{{t "Table of contents and post metadata"}}"
-        class="panel-scroll sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-72 shrink-0 flex-col justify-between overflow-y-auto border-l border-border bg-surface transition-[width] duration-200 xl:flex"
+        class="panel-scroll invisible fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] translate-x-full flex-col justify-between overflow-y-auto border-l border-border bg-surface transition-transform duration-200 data-[open=true]:visible data-[open=true]:translate-x-0 xl:visible xl:sticky xl:top-14 xl:bottom-auto xl:right-auto xl:z-auto xl:h-[calc(100dvh-3.5rem)] xl:w-72 xl:max-w-none xl:shrink-0 xl:translate-x-0 xl:transition-[width]"
     >
         <div>
             <div class="flex h-12 items-center justify-between border-b border-border/70 px-3">
@@ -255,7 +319,7 @@
                     title="{{t "Collapse or expand the outline panel"}}"
                     aria-label="{{t "Collapse or expand the outline panel"}}"
                     aria-expanded="true"
-                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+                    class="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground xl:flex"
                 >
                     <svg id="rightCollapseIcon" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -264,6 +328,16 @@
                 <span class="right-panel-content truncate font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
                     {{t "Outline & Info"}}
                 </span>
+                <button
+                    type="button"
+                    data-drawer-close
+                    aria-label="{{t "Close"}}"
+                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground xl:hidden"
+                >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
 
             <div class="right-panel-content space-y-6 p-4">
@@ -298,7 +372,9 @@
                     </dl>
                 </div>
 
-                {{> "subscribe-card"}}
+                {{#if @site.members_enabled}}
+                    {{> "subscribe-card"}}
+                {{/if}}
             </div>
         </div>
     </aside>

@@ -28,6 +28,12 @@
         }
     };
 
+    /* User-facing strings come from #themeI18n in default.hbs so JS stays translatable. */
+    var i18nNode = document.getElementById('themeI18n');
+    function i18n(key, fallback) {
+        return (i18nNode && i18nNode.getAttribute('data-' + key)) || fallback || '';
+    }
+
     /* ---------------------------------------------------------------------
      * Toast
      * ------------------------------------------------------------------ */
@@ -48,12 +54,12 @@
 
     function copyText(text, message) {
         function done() {
-            showToast(message || 'Tautan disalin');
+            showToast(message || i18n('copied', 'Link copied'));
         }
 
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text).then(done, function () {
-                showToast('Gagal menyalin tautan');
+                showToast(i18n('copy-failed', 'Could not copy link'));
             });
             return;
         }
@@ -70,7 +76,7 @@
             document.execCommand('copy');
             done();
         } catch (error) {
-            showToast('Gagal menyalin tautan');
+            showToast(i18n('copy-failed', 'Could not copy link'));
         } finally {
             document.body.removeChild(input);
         }
@@ -85,7 +91,34 @@
         event.preventDefault();
         var value = trigger.getAttribute('data-copy-url');
         var url = value && value !== 'current' ? value : window.location.href;
-        copyText(url, trigger.getAttribute('data-copy-message') || 'Tautan disalin');
+        copyText(url, trigger.getAttribute('data-copy-message') || i18n('copied', 'Link copied'));
+    });
+
+    document.addEventListener('click', function (event) {
+        var trigger = event.target.closest('[data-share]');
+        if (!trigger) {
+            return;
+        }
+
+        event.preventDefault();
+        var value = trigger.getAttribute('data-share-url');
+        var url = !value || value === 'current' ? window.location.href : value;
+        var title = trigger.getAttribute('data-share-title') || document.title;
+
+        function whatsapp() {
+            window.open('https://wa.me/?text=' + encodeURIComponent(title + ' ' + url), '_blank', 'noopener');
+        }
+
+        if (navigator.share) {
+            navigator.share({title: title, url: url}).catch(function (error) {
+                if (!error || error.name !== 'AbortError') {
+                    whatsapp();
+                }
+            });
+            return;
+        }
+
+        whatsapp();
     });
 
     /* ---------------------------------------------------------------------
@@ -103,6 +136,146 @@
     }
 
     /* ---------------------------------------------------------------------
+     * Mobile drawers (navigation, sources, outline)
+     * ------------------------------------------------------------------ */
+    var drawerOverlay = document.getElementById('drawerOverlay');
+    var openDrawerPanel = null;
+    var drawerReturnFocus = null;
+
+    function drawerFocusables(panel) {
+        return Array.prototype.slice.call(panel.querySelectorAll('a[href], button:not([disabled]), select, input, [tabindex]:not([tabindex="-1"])'));
+    }
+
+    function setDrawerTriggers(panel, open) {
+        document.querySelectorAll('[data-drawer-open="' + panel.id + '"]').forEach(function (trigger) {
+            trigger.setAttribute('aria-expanded', String(open));
+        });
+    }
+
+    function closeDrawer() {
+        if (!openDrawerPanel) {
+            return;
+        }
+
+        openDrawerPanel.setAttribute('data-open', 'false');
+        openDrawerPanel.removeAttribute('role');
+        openDrawerPanel.removeAttribute('aria-modal');
+        setDrawerTriggers(openDrawerPanel, false);
+
+        if (drawerOverlay) {
+            drawerOverlay.classList.add('hidden');
+        }
+        document.body.style.overflow = '';
+
+        openDrawerPanel = null;
+        if (drawerReturnFocus) {
+            drawerReturnFocus.focus();
+        }
+        drawerReturnFocus = null;
+    }
+
+    function openDrawer(panel, opener) {
+        if (!panel) {
+            return;
+        }
+
+        closeDrawer();
+        drawerReturnFocus = opener || document.activeElement;
+        openDrawerPanel = panel;
+
+        panel.setAttribute('data-open', 'true');
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-modal', 'true');
+        setDrawerTriggers(panel, true);
+
+        if (drawerOverlay) {
+            drawerOverlay.classList.remove('hidden');
+        }
+        document.body.style.overflow = 'hidden';
+
+        var first = drawerFocusables(panel)[0] || panel;
+        first.focus();
+    }
+
+    document.addEventListener('click', function (event) {
+        var opener = event.target.closest('[data-drawer-open]');
+        if (opener) {
+            event.preventDefault();
+            openDrawer(document.getElementById(opener.getAttribute('data-drawer-open')), opener);
+            return;
+        }
+
+        if (event.target.closest('[data-drawer-close]') || event.target === drawerOverlay) {
+            closeDrawer();
+            return;
+        }
+
+        /* Anchor jumps inside a drawer would stay hidden behind it. */
+        if (openDrawerPanel && event.target.closest('a[href^="#"]')) {
+            closeDrawer();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (!openDrawerPanel) {
+            return;
+        }
+
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeDrawer();
+            return;
+        }
+
+        if (event.key !== 'Tab') {
+            return;
+        }
+
+        var items = drawerFocusables(openDrawerPanel);
+        if (items.length === 0) {
+            return;
+        }
+
+        var first = items[0];
+        var last = items[items.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+
+    window.addEventListener('resize', closeDrawer);
+
+    /* ---------------------------------------------------------------------
+     * Reading progress
+     * ------------------------------------------------------------------ */
+    var progressBar = document.querySelector('[data-reading-progress]');
+
+    function updateProgress() {
+        if (!progressBar) {
+            return;
+        }
+
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        var percent = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+
+        if (progressBar.firstElementChild) {
+            progressBar.firstElementChild.style.width = percent + '%';
+        }
+        progressBar.setAttribute('aria-valuenow', String(Math.round(percent)));
+    }
+
+    if (progressBar) {
+        window.addEventListener('scroll', updateProgress, {passive: true});
+        window.addEventListener('resize', updateProgress);
+        updateProgress();
+    }
+
+    /* ---------------------------------------------------------------------
      * Collapsible panels
      * ------------------------------------------------------------------ */
     function setupPanel(options) {
@@ -113,23 +286,30 @@
         }
 
         var collapsed = storage.get(options.key) === '1';
+        var media = window.matchMedia(options.media);
 
         function apply(state) {
-            panel.classList.toggle(options.expandedClass, !state);
-            panel.classList.toggle(options.collapsedClass, state);
+            /* Below the desktop breakpoint the panel is a drawer, never collapsed. */
+            var isCollapsed = state && media.matches;
+
+            panel.classList.toggle(options.expandedClass, !isCollapsed);
+            panel.classList.toggle(options.collapsedClass, isCollapsed);
             document.querySelectorAll(options.labelSelector).forEach(function (label) {
-                label.classList.toggle('hidden', state);
+                label.classList.toggle('hidden', isCollapsed);
             });
             if (options.icon) {
                 var icon = document.querySelector(options.icon);
                 if (icon) {
-                    icon.classList.toggle('rotate-180', state);
+                    icon.classList.toggle('rotate-180', isCollapsed);
                 }
             }
-            button.setAttribute('aria-expanded', String(!state));
+            button.setAttribute('aria-expanded', String(!isCollapsed));
         }
 
         apply(collapsed);
+        media.addEventListener('change', function () {
+            apply(collapsed);
+        });
 
         button.addEventListener('click', function () {
             collapsed = !collapsed;
@@ -142,8 +322,9 @@
         panel: '#leftSourcesPanel',
         button: '#toggleLeftPanelBtn',
         key: 'casper-left-panel',
-        expandedClass: 'w-64',
-        collapsedClass: 'w-14',
+        media: '(min-width: 768px)',
+        expandedClass: 'md:w-64',
+        collapsedClass: 'md:w-14',
         labelSelector: '.left-panel-label',
         icon: '#leftCollapseIcon'
     });
@@ -152,8 +333,9 @@
         panel: '#rightOutlinePanel',
         button: '#toggleRightPanelBtn',
         key: 'casper-right-panel',
-        expandedClass: 'w-72',
-        collapsedClass: 'w-12',
+        media: '(min-width: 1280px)',
+        expandedClass: 'xl:w-72',
+        collapsedClass: 'xl:w-12',
         labelSelector: '.right-panel-content',
         icon: '#rightCollapseIcon'
     });
@@ -197,10 +379,9 @@
         });
     }
 
-    var topicCount = document.querySelector('[data-topic-count]');
+    var topicCount = document.querySelector('[data-topic-count-value]');
     if (topicCount) {
-        var cards = document.querySelectorAll('[data-topic-card]');
-        topicCount.textContent = cards.length + ' topik';
+        topicCount.textContent = document.querySelectorAll('[data-topic-card]').length;
     }
 
     var topicCards = Array.prototype.slice.call(document.querySelectorAll('[data-topic-card]'));
@@ -283,7 +464,7 @@
             .replace(/[^\w\s-]/g, '')
             .replace(/[\s_]+/g, '-')
             .replace(/-+/g, '-')
-            .replace(/^-|-$/g, '') || 'bagian';
+            .replace(/^-|-$/g, '') || 'section';
 
         var id = base;
         var counter = 2;
@@ -343,7 +524,7 @@
         tocHeadings = headings;
 
         if (headings.length === 0) {
-            nav.innerHTML = '<p class="text-[11px] text-muted-foreground">Tidak ada subjudul pada post ini.</p>';
+            nav.innerHTML = '<p class="text-[11px] text-muted-foreground">' + i18n('empty-outline', 'No subheadings in this post.') + '</p>';
             return;
         }
 
@@ -436,6 +617,7 @@
         }
 
         rebuildToc();
+        updateProgress();
     }
 
     function renderPostMeta(meta) {
@@ -445,10 +627,10 @@
         }
 
         var rows = [
-            ['Penulis', meta.author],
-            ['Terbit', meta.published],
-            ['Waktu baca', meta.readingTime],
-            ['Topik', meta.topic]
+            [i18n('author', 'Author'), meta.author],
+            [i18n('published', 'Published'), meta.published],
+            [i18n('reading-time', 'Reading time'), meta.readingTime],
+            [i18n('topic', 'Topic'), meta.topic]
         ];
 
         holder.innerHTML = rows.map(function (row) {
@@ -509,7 +691,7 @@
                 });
 
                 if (modeLabel) {
-                    modeLabel.textContent = mode === 'single' ? 'Mode: Fokus 1 Postingan' : 'Mode: Semua Postingan';
+                    modeLabel.textContent = mode === 'single' ? i18n('mode-single', 'Mode: Single post') : i18n('mode-all', 'Mode: All posts');
                 }
 
                 if (modeButton) {
@@ -517,6 +699,7 @@
                 }
 
                 rebuildToc();
+                updateProgress();
             }
 
             modeButton.addEventListener('click', function () {
