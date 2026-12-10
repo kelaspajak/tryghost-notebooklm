@@ -184,18 +184,11 @@
 <footer class="dp-footer border-t border-border bg-background text-foreground overflow-hidden">
     <div class="mx-auto max-w-[1360px] px-4 pt-16 pb-8 sm:px-8">
 
-        {{!-- Bagian Atas: Brand, Deskripsi, Tombol Pill & Kolom Navigasi --}}
+        {{!-- Bagian Atas: Deskripsi, Tombol Pill & Kolom Navigasi --}}
         <div class="flex flex-col justify-between gap-12 pb-14 md:flex-row md:items-start">
             <div class="max-w-sm">
-                <a
-                    href="{{@site.url}}"
-                    class="inline-flex items-center gap-2 text-lg font-bold tracking-[-0.02em] text-foreground"
-                >
-                    <span class="inline-block h-2.5 w-2.5 rounded-full bg-accent"></span>
-                    <span>{{@site.title}}</span>
-                </a>
                 {{#if @site.description}}
-                    <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    <p class="text-sm leading-relaxed text-muted-foreground">
                         {{@site.description}}
                     </p>
                 {{/if}}
@@ -275,12 +268,12 @@
 
         {{!-- Bagian Tengah: Big Bold Wordmark --}}
         <div class="border-t border-border pt-6 pb-5 select-none" aria-hidden="true">
-            <span class="dp-footer-wordmark block text-[clamp(2.75rem,11vw,7.5rem)] font-extrabold leading-none tracking-[-0.04em] text-foreground">Diskusi Pajak</span>
+            <span class="dp-footer-wordmark" data-scroll-reveal>Diskusi Pajak</span>
         </div>
 
         {{!-- Bagian Bawah: Hak Cipta & Keterangan Ghost --}}
         <div class="flex flex-wrap items-center justify-between gap-3 pt-4 text-xs text-muted-foreground">
-            <span>&copy; {{date format="YYYY"}} {{@site.title}}.</span>
+            <span>&copy; {{date format="YYYY"}}</span>
             <div class="flex flex-wrap items-center gap-4">
                 {{#social_accounts @site}}
                     <a href="{{href}}" target="_blank" rel="noopener" aria-label="{{name}}" class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-card hover:text-foreground">
@@ -327,6 +320,43 @@
 
 {{!-- Ghost outputs required functional scripts with this tag - it should always be the last thing before the closing body tag --}}
 {{ghost_foot}}
+
+<script>
+(function () {
+    var targets = document.querySelectorAll("[data-scroll-reveal]");
+    if (!targets.length) return;
+
+    targets.forEach(function (el) {
+        var text = el.textContent;
+        el.setAttribute("aria-label", text);
+        el.textContent = "";
+        Array.from(text).forEach(function (ch, i) {
+            var span = document.createElement("span");
+            span.className = "dp-char";
+            span.style.setProperty("--i", i);
+            span.setAttribute("aria-hidden", "true");
+            span.textContent = ch === " " ? "\u00a0" : ch;
+            el.appendChild(span);
+        });
+    });
+
+    if (!("IntersectionObserver" in window)) {
+        targets.forEach(function (el) { el.classList.add("is-revealed"); });
+        return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-revealed");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.3 });
+
+    targets.forEach(function (el) { observer.observe(el); });
+})();
+</script>
 
 </body>
 </html>
